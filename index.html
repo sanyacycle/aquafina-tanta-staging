@@ -4163,6 +4163,68 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
     return (best && bestScore >= 0.55 && !tie) ? best : null;
   }
 
+  /* ===== العطل نفسه من الكلام =====
+     من قايمة أعطال الماكينة دي في السجل: مطابقة تقريبية على الكلمات المهمة.
+     لو واضح نختاره، ولو فيه أكتر من احتمال قريب بنعرض أقرب ٢-٣ وهو يدوس على واحد. */
+  var FAULT_STOPWORDS = {"توقف":1,"توقفات":1,"عطل":1,"عطلانين":1,"واقف":1,"واقفه":1,"واقفين":1,
+    "بقاله":1,"بقالنا":1,"دقيقه":1,"دقايق":1,"ساعه":1,"ساعات":1,"نص":1,"ربع":1,"الخط":1,
+    "ماكينه":1,"جهاز":1,"بسبب":1,"لسه":1,"كان":1,"كانت":1,"حصل":1,"حصلت":1,"علي":1,"في":1,
+    "من":1,"عند":1,"فيه":1,"بقى":1,"دلوقتي":1,"امبارح":1,"النهارده":1,"اليوم":1,"احنا":1,
+    "هو":1,"هي":1,"مش":1,"عشان":1,"بعد":1,"قبل":1,"واحد":1,"اتنين":1,"تاني":1,
+    "جدا":1,"اوي":1,"خالص":1,"بس":1,"كمان":1,"اللي":1,"ده":1,"دي":1,"على":1,"يا":1,
+    "مع":1,"لحد":1,"الان":1,"كهربا":1,"كهرباء":1,"حاجه":1,"حاجة":1,"علشان":1};
+  function faultTokens(text){
+    return voiceNorm(text).split(/\s+/).map(function(w){ return w.replace(/^ال/, "").replace(/^و/, ""); })
+      .filter(function(w){ return w.length >= 3 && !FAULT_STOPWORDS.hasOwnProperty(w); });
+  }
+  function faultCandidatesFor(machineName, line){
+    var out = [], seen = {};
+    function add(x){ x = String(x || "").trim(); if(!x || seen[x]) return; seen[x] = 1; out.push(x); }
+    function pull(map, key){ ((map || {})[key] || []).forEach(function(x){ add(x[0]); }); }
+    var L = line || operatorLockedLine();
+    pull(FAULT_HISTORY[L], machineName);
+    if(!out.length){
+      /* أسماء الماكينات في السجل مش دايمًا نفس اسم الماكينة في التطبيق — نطابق بالاسم تقريبيًا */
+      var keys = Object.keys(FAULT_HISTORY[L] || {}).sort(function(a,b){ return nameSimilarity(machineName, b) - nameSimilarity(machineName, a); });
+      for(var i = 0; i < keys.length; i++){
+        if(nameSimilarity(machineName, keys[i]) < 0.55) break;
+        pull(FAULT_HISTORY[L], keys[i]);
+      }
+    }
+    if(!out.length){
+      ["4","5","6","8"].forEach(function(k){
+        if(out.length) return;
+        pull(FAULT_HISTORY[k], machineName);
+        if(!out.length){
+          Object.keys(FAULT_HISTORY[k] || {}).forEach(function(m){
+            if(nameSimilarity(machineName, m) >= 0.55) pull(FAULT_HISTORY[k], m);
+          });
+        }
+      });
+    }
+    return out;
+  }
+  function matchFaultName(text, machineName, line){
+    var cands = faultCandidatesFor(machineName, line);
+    if(!cands.length) return { pick:null, score:0, choices:[] };
+    var machTokens = {};
+    faultTokens(machineName).forEach(function(w){ machTokens[w] = 1; });
+    var toks = faultTokens(text).filter(function(w){ return !machTokens[w]; });
+    if(!toks.length) return { pick:null, score:0, choices:[] };
+    var scored = cands.map(function(nm){
+      var cand = faultTokens(nm), hit = 0;
+      toks.forEach(function(w){
+        if(cand.some(function(c){ return c === w || (c.length >= 4 && w.length >= 4 && (c.indexOf(w) === 0 || w.indexOf(c) === 0)); })) hit++;
+      });
+      return { name:nm, hits:hit, score: 0.7 * (hit / toks.length) + 0.3 * nameSimilarity(text, nm) };
+    }).filter(function(x){ return x.hits > 0; }).sort(function(a,b){ return b.score - a.score; });
+    if(!scored.length) return { pick:null, score:0, choices:[] };
+    var top = scored[0], second = scored[1];
+    var confident = top.score >= 0.55 && (!second || (top.score - second.score) >= 0.12);
+    return { pick: confident ? top.name : null, score: top.score,
+      choices: scored.slice(0,3).map(function(x){ return x.name; }) };
+  }
+
   function parseVoiceText(raw){
     var original = String(raw || "").trim();
     var t = spokenNumsToDigits(original);
@@ -4264,6 +4326,17 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
       var _near = closestMachineName(t, p.line || operatorLockedLine());
       if(_near){ p.machineName = _near; p.machineGuessed = true; }
     }
+    /* لسه واقف ولا خلصت؟ «بقالنا/واقف/عطلانين/لسه» = لسه واقف. «عطلت/كانت/خلصت» = خلصت.
+       الافتراضي لسه واقف، لأن صفحة المشغل بتسجّل وقفة شغالة لحد «اشتغلنا». */
+    if(/(بقاله|بقالنا|واقف|واقفين|عطلانين|لسه|لحد دلوقتي|لحد الان)/.test(t)) p.stillDown = true;
+    else if(/(عطلت|وقفت|كانت واقفه|حصلت|خلصت|رجعت)/.test(t)) p.stillDown = false;
+    else p.stillDown = true;
+    /* اسم العطل من الكلام */
+    if(!p.fault && p.machineName){
+      var _fm = matchFaultName(t, p.machineName, p.line || operatorLockedLine());
+      if(_fm.pick){ p.fault = _fm.pick; p.faultScore = _fm.score; }
+      else if(_fm.choices.length){ p.faultChoices = _fm.choices; }
+    }
     if(p.utility === "الكباسات" && !p.machineName) p.machineName = "كباسات الضغط العالى";
     if(p.utility === "المعالجة" && !p.machineName) p.machineName = "وحده المعالجه";
     /* بحث السكيدول التلقائي — القرار النهائي للمخطط من سكيدول النهاردة، مش من كلمة «مخطط» لوحدها:
@@ -4290,7 +4363,11 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
     else if(/واقف|وقفت|وقفنا|وقف|توقف كامل/.test(t)) p.stopped = true;
     /* نوع عطل معروف من كلمة مفتاحية — «ضبط القطعية» بتتلقط باسمها قبل «ضبط» العام */
     var fk = [[/ضبط ال?قطعي/, "ضبط قطعية"], [/دقره|دقرة|انحشار|دقر/, "انحشار"], [/تسريب/, "تسريب"], [/ضبط|معايره|معايرة/, "ضبط / معايرة"], [/زجاج بيقع|سقوط|بيقع/, "سقوط زجاجات / كرتون"], [/توقف متكرر|بيقف كتير|بيقف بشكل متكرر/, "توقف متكرر"], [/كهربا|حساس/, "مشكلة كهرباء / حساس"], [/هوا|هواء|ضغط/, "مشكلة هواء / ضغط"], [/ليبل|كود|جوده|جودة/, "جودة (ليبل / كود / تعبئة)"]];
-    for(var fi=0; fi<fk.length; fi++){ if(fk[fi][0].test(t)){ p.fault = fk[fi][1]; break; } }
+    /* الفئات العامة دي آخر حل بس: لو السجل لقى اسم عطل حقيقي أو اقترح احتمالات، بنسيبها هي.
+       الاسم الحقيقي من قايمة أعطال الماكينة أدق بكتير من «انحشار» أو «جودة». */
+    if(!p.fault && !(p.faultChoices && p.faultChoices.length)){
+      for(var fi=0; fi<fk.length; fi++){ if(fk[fi][0].test(t)){ p.fault = fk[fi][1]; p.faultGeneric = true; break; } }
+    }
     if(p.planned && p.utility) p.fault = null;
     return p;
   }
@@ -4308,6 +4385,12 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
     return best;
   }
   function fmtClock(h, m){ return (h<10?"0":"")+h + ":" + ((m||0)<10?"0":"")+(m||0); }
+  /* الساعة اللي قالها → تاريخ فعلي في آخر ٢٤ ساعة (لو لسه ما جاتش، تبقى امبارح) */
+  function clockToPast(h, m){
+    var d = new Date(); d.setHours(h % 24, m || 0, 0, 0);
+    if(d.getTime() > Date.now() + 60000) d.setTime(d.getTime() - 86400000);
+    return d.getTime();
+  }
   function renderVoiceParsed(){
     var txt = $("voiceTranscript").value.trim();
     var box = $("voiceParsedBox"), chips = $("voiceParsedChips");
@@ -4510,9 +4593,15 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
         /* «من 3 إلى 4» ودلوقتي العصر = 15:00–16:00، مش الفجر */
         if(p.startH < 12 && sd.getTime() + 12*3600000 <= now + 3600000){ sd.setTime(sd.getTime() + 12*3600000); ed.setTime(ed.getTime() + 12*3600000); }
         if(ed.getTime() > now + 3600000){ sd.setTime(sd.getTime() - 24*3600000); ed.setTime(ed.getTime() - 24*3600000); }
-        startedAt = sd.getTime(); returnedAt = ed.getTime();
-      } else { returnedAt = now; startedAt = now - manualMins * 60000; }
-      status = "done";
+        startedAt = sd.getTime(); returnedAt = ed.getTime(); status = "done";
+      } else {
+        /* البداية تتبع الكلام: «بقالنا ٣٥ دقيقة» والساعة ١٠:٢٠ → البداية ٩:٤٥.
+           «بقالنا/واقف» = لسه واقف: يتسجل مفتوح من ٩:٤٥ ويتقفل بـ«اشتغلنا».
+           «عطلت ٤٥ دقيقة» = خلصت: يتسجل مقفول بمدة ٤٥. */
+        startedAt = (p.startH !== null) ? clockToPast(p.startH, p.startM) : (now - manualMins * 60000);
+        if(p.stillDown === false){ returnedAt = now; status = "done"; }
+        else { returnedAt = null; manualMins = null; status = "new"; }
+      }
     }
     var machineName = p.utility && !planned ? p.utility : (planned ? p.utility : p.machineName);
     var dupQ = !p.durationMins ? faults.filter(function(x){ return x.line === p.line && x.machine === machineName && x.status !== "done"; })[0] : null;
@@ -4520,7 +4609,7 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
     var isUnknown = !planned && !p.utility && !p.fault;
     faults.unshift({
       id: nextId++, line: p.line, machine: machineName,
-      title: planned ? plannedTitle(p.utility) : (p.utility ? "توقف على " + p.utility : (p.fault || "عطل لسه مش معروف")),
+      title: planned ? plannedTitle(p.utility) : (p.utility ? "توقف على " + p.utility : (opState.faultPick || p.fault || "عطل لسه مش معروف")),
       plannedStop: planned, utility: p.utility || undefined, autoPlanned: !!(planned && p.autoPlanned), scheduleFound: p.scheduleFound, scheduleNote: p.scheduleNote || "",
       unknown: isUnknown, realFault: "", manualMins: manualMins,
       needs: p.needs || "", fixedBy: p.fixedBy || "",
@@ -4694,7 +4783,15 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
     if(p.startH !== null && p.endH !== null) html += '<span class="p-chip ok">من الساعة ' + fmtClock(p.startH, p.startM) + ' للساعة ' + fmtClock(p.endH, p.endM) + '</span>';
     if(p.durationMins){ var _now=new Date(), _st=new Date(_now.getTime()-p.durationMins*60000);
       html += '<span class="p-chip ok">المدة: ' + fmtDur(p.durationMins * 60000) + ' — من ' + fmtTime(_st.getTime()) + ' لحد ' + fmtTime(_now.getTime()) + '، وتتوزع على الساعات</span>'; }
-    if(p.fault) html += '<span class="p-chip ok">العطل: ' + esc(p.fault) + '</span>';
+    var _faultPick = opState.faultPick || p.fault || "";
+    if(_faultPick){
+      html += '<span class="p-chip ok">العطل: ' + esc(_faultPick) + (opState.faultPick ? ' — اخترته إنت' : '') + '</span>';
+    } else if(p.faultChoices && p.faultChoices.length){
+      html += '<span class="p-chip miss">أي عطل؟ دوس على واحد منهم أو قوله تاني:</span>';
+      p.faultChoices.forEach(function(nm){
+        html += '<button type="button" class="p-chip" data-fault-pick="' + esc(nm) + '" style="cursor:pointer;border:2px solid var(--blue);background:var(--surface);font:inherit">' + esc(nm) + '</button>';
+      });
+    }
     if(p.needs) html += '<span class="p-chip plan">محتاج: ' + esc(p.needs) + ' — هتظهر شارة للصيانة</span>';
     if(p.fixedBy) html += '<span class="p-chip ok">اتصلح بواسطة الفني: ' + esc(p.fixedBy) + '</span>';
     if(opState.expectTech && !p.fixedBy) html += '<span class="p-chip miss">مستني اسم الفني — قول: «اشتغلنا بواسطة الفني …»</span>';
@@ -4708,15 +4805,28 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
       html += '<span class="p-chip plan">فهمت الماكينة «' + esc(p.machineName) + '» — لو غلط دوس «قول تاني»</span>';
     }
     if(p.durationMins){
-      html += '<span class="p-chip ok">هيتسجل مقفول بمدة ' + fmtDur(p.durationMins * 60000) + ' — راجعه ودوس «صح — سجّل»</span>';
+      html += p.stillDown === false
+        ? '<span class="p-chip ok">هيتسجل مقفول بمدة ' + fmtDur(p.durationMins * 60000) + ' — راجعه ودوس «صح — سجّل»</span>'
+        : '<span class="p-chip ok">لسه واقفة من ' + fmtTime(Date.now() - p.durationMins * 60000) + ' — هيتقفل بـ«اشتغلنا»</span>';
     }
     if(p.machineName || p.utility){
+      var _startTxt = (p.startH !== null)
+        ? fmtClock(p.startH, p.startM)
+        : fmtTime(Date.now() - (p.durationMins ? p.durationMins * 60000 : 0));
       var _sum = "هيتسجل: خط " + (line || "؟") + " · " + (p.machineName || p.utility);
+      if(_faultPick) _sum += " · " + _faultPick;
       if(p.durationMins) _sum += " · مدة " + fmtDur(p.durationMins * 60000);
-      else if(p.startH !== null) _sum += " · بداية " + fmtClock(p.startH, p.startM);
+      _sum += " · بداية " + _startTxt + (p.stillDown === false ? " (خلصت)" : " (لسه واقفة)");
       html += '<span class="p-chip plan">' + esc(_sum) + ' — تقدر تعدّل أي خانة قبل الحفظ</span>';
     }
     chips.innerHTML = html;
+    chips.querySelectorAll("[data-fault-pick]").forEach(function(b){
+      b.addEventListener("click", function(){
+        opState.faultPick = b.getAttribute("data-fault-pick");
+        renderOpChips();
+        opSetStatus("اخترت العطل: «" + opState.faultPick + "» — راجع الباقي فوق ودوس «صح — سجّل»", false);
+      });
+    });
     box.classList.add("show");
     btn.disabled = !(p.intent === "close" || p.makePlanned || p.machineName || p.utility || (opState.expectTech && p.fixedBy));
     btn.textContent = p.intent === "close" ? "صح — اقفل العطل (اشتغلنا)" : (p.makePlanned ? (canMarkPlanned() ? "نفّذ أمر التخطيط" : "نفّذ (هيترفض لدورك)") : "صح — سجّل");
@@ -4860,7 +4970,7 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
   }
   function startOpRec(){
     if(opState.recording) return;
-    opState.chunks = []; opState.finalText = ""; opState.text = ""; opState.audioUrl = ""; opState.audioBlob = null; opState._afterStop = null;
+    opState.chunks = []; opState.finalText = ""; opState.text = ""; opState.audioUrl = ""; opState.audioBlob = null; opState._afterStop = null; opState.faultPick = "";
     var _td0 = $("opTranscript"); if(_td0){ _td0.textContent = "بيسمعك دلوقتي… اتكلم وقول العطل"; _td0.classList.add("empty"); }
     var _vc0 = $("opVoiceConfirm"); if(_vc0) _vc0.style.display = "";
     opEnsureLiveFault(); /* «اشتغلنا» من البداية والمدة بتعد وهو بيشرح */
@@ -4985,7 +5095,7 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
   }
   function clearOpVoice(){
     if(opState.recording) stopOpRec(false);
-    opState.text = ""; opState.finalText = ""; opState.chunks = []; opState.audioUrl = ""; opState.photoUrl = "";
+    opState.text = ""; opState.finalText = ""; opState.chunks = []; opState.audioUrl = ""; opState.photoUrl = ""; opState.faultPick = "";
     var td = $("opTranscript");
     var ed2=$("opTranscriptEdit"); if(ed2) ed2.value="";
     td.textContent = "اللي هتقوله هيظهر هنا وانت بتتكلم…";
@@ -5097,17 +5207,23 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
         /* «من 3 إلى 4» ودلوقتي العصر = 15:00–16:00، مش الفجر */
         if(p.startH < 12 && sd.getTime() + 12*3600000 <= now + 3600000){ sd.setTime(sd.getTime() + 12*3600000); ed.setTime(ed.getTime() + 12*3600000); }
         if(ed.getTime() > now + 3600000){ sd.setTime(sd.getTime() - 24*3600000); ed.setTime(ed.getTime() - 24*3600000); }
-        startedAt = sd.getTime(); returnedAt = ed.getTime();
-      } else { returnedAt = now; startedAt = now - manualMins * 60000; }
-      status = "done";
+        startedAt = sd.getTime(); returnedAt = ed.getTime(); status = "done";
+      } else {
+        /* البداية تتبع الكلام: «بقالنا ٣٥ دقيقة» والساعة ١٠:٢٠ → البداية ٩:٤٥.
+           «بقالنا/واقف» = لسه واقف: يتسجل مفتوح من ٩:٤٥ ويتقفل بـ«اشتغلنا».
+           «عطلت ٤٥ دقيقة» = خلصت: يتسجل مقفول بمدة ٤٥. */
+        startedAt = (p.startH !== null) ? clockToPast(p.startH, p.startM) : (now - manualMins * 60000);
+        if(p.stillDown === false){ returnedAt = now; status = "done"; }
+        else { returnedAt = null; manualMins = null; status = "new"; }
+      }
     }
     var audioUrl = opState.audioUrl, photoUrl = opState.photoUrl;
     var nf = {
       id: nextId++, line: line, machine: machineName,
-      title: planned ? plannedTitle(p.utility) : (p.utility ? "توقف على " + p.utility : (p.fault || "عطل لسه مش معروف")),
+      title: planned ? plannedTitle(p.utility) : (p.utility ? "توقف على " + p.utility : (opState.faultPick || p.fault || "عطل لسه مش معروف")),
       plannedStop: planned, utility: p.utility || undefined,
       autoPlanned: !!(planned && p.autoPlanned), scheduleFound: p.scheduleFound, scheduleNote: p.scheduleNote || "",
-      unknown: !planned && !p.utility && !p.fault, realFault: "", manualMins: manualMins,
+      unknown: !planned && !p.utility && !(opState.faultPick || p.fault), realFault: "", manualMins: manualMins,
       needs: p.needs || "", fixedBy: p.fixedBy || "",
       voiceTranscript: txt, voiceAudioUrl: audioUrl, photoUrl: photoUrl,
       desc: planned
@@ -5124,7 +5240,8 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
       /* نفس العطل المفتوح من أول «اتكلم» — نحدّثه بدل ما نعمل عطل تاني */
       var _wasSynced = !!_live.serverId; var _liveStart = _live.startedAt;
       Object.keys(nf).forEach(function(k){ if(k !== "id" && k !== "serverId") _live[k] = nf[k]; });
-      if(status !== "done") _live.startedAt = _liveStart; /* المدة من أول الكلام */
+      /* لو الكلام فيه بداية أو مدة، البداية هي اللي قالها. لو مفيش، نسيبها من أول ما دوس «اتكلم». */
+      if(status !== "done" && !(p.durationMins || p.startH !== null)) _live.startedAt = _liveStart;
       nf = _live;
       if(_wasSynced && status === "done") syncFaultClose(nf); else syncFaultRegister(nf);
     } else {
