@@ -2741,11 +2741,48 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
      المشغل جوه كل صفحة بيشوف خطه بس زي ما هو، وباقي الأدوار بتشوف الكل — بس صفحة صفحة */
   var currentPage = "account";
   var autoNavDone = false;
+  /* ===== الشاشة ما تنامش والمشغل شغال =====
+     Screen Wake Lock: بيشتغل على صفحة المشغل وصفحة تسجيل العطل بس، وبيتساب لما الصفحة
+     تروح للخلفية (المتصفح بيسقطه لوحده) وبيتاخد تاني لما ترجع. القفل بيتساب بعد الحفظ.
+     ملحوظة صريحة: ده بيمنع شاشة الموبايل تنام، ومش بيخلّي الصفحة شغالة في الخلفية —
+     ده حاجة المتصفح بيمنعها، والتنبيهات في الخلفية شغل السيرفر (المرحلة الثانية). */
+  var wakeLock = null, wakeWanted = false;
+  function wakeSupported(){ return !!(navigator.wakeLock && navigator.wakeLock.request); }
+  function wakeAcquire(){
+    if(!wakeSupported() || !wakeWanted) return;
+    if(document.visibilityState !== "visible") return;
+    if(wakeLock && !wakeLock.released) return;
+    try{
+      navigator.wakeLock.request("screen").then(function(lock){
+        wakeLock = lock;
+        lock.addEventListener("release", function(){ if(wakeLock === lock) wakeLock = null; });
+      }).catch(function(){ /* النظام أو المستخدم رفض — ما نعملش حاجة وما نقولش حاجة */ });
+    }catch(e){}
+  }
+  function wakeRelease(){
+    var l = wakeLock; wakeLock = null;
+    if(l){ try{ l.release(); }catch(e){} }
+  }
+  function wakeSetPage(p){
+    if(p === "voice" || p === "register"){ wakeWanted = true; wakeAcquire(); }
+    else { wakeWanted = false; wakeRelease(); }
+  }
+  function wakeReleaseAfterSave(){ wakeWanted = false; wakeRelease(); }
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible"){ if(wakeWanted) wakeAcquire(); }
+    else { wakeRelease(); /* القفل بيسقط لوحده في الخلفية، بنمسك المرجع بس */ }
+  });
+  /* أي لمسة أو كتابة على الصفحة بترجّع القفل لو النظام كان سقطه */
+  document.addEventListener("pointerdown", function(){ if(wakeWanted) wakeAcquire(); });
+  document.addEventListener("keydown", function(){ if(wakeWanted) wakeAcquire(); });
+
   function showPage(p, keepScroll){
     document.body.classList.add("pages-ready");
     if(allowedPages().indexOf(p) === -1) p = landingPage();
     applyPagePermissions();
+    var _prevPage = currentPage;
     currentPage = p;
+    if(p !== _prevPage) wakeSetPage(p);
     document.querySelectorAll("[data-page]").forEach(function(el){
       el.style.display = el.getAttribute("data-page") === p ? "" : "none";
     });
@@ -4442,6 +4479,7 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
   }
   function startVoiceRec(){
     if(voiceState.recording) return;
+    wakeWanted = true; wakeAcquire();
     voiceState.chunks = []; voiceState.finalText = "";
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var recogStarted = false;
@@ -4931,7 +4969,7 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
     triggerAlarm("new", nf);
     toast("اتسجل: " + machine + " — " + title + " على خط " + line);
     opSelMachine=""; $("opFaultPanel").innerHTML=""; var _g1=$("opMachineGrid"); if(_g1) _g1.style.display="grid";
-    renderBoard(); renderOpPage(); enforceRoleLock();
+    renderBoard(); renderOpPage(); wakeReleaseAfterSave(); enforceRoleLock();
     var _oa=$("opOpenArea"); if(_oa){ try{ _oa.scrollIntoView({behavior:"auto", block:"start"}); }catch(e){} }
   }
   function renderOpPage(){
@@ -4970,6 +5008,7 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
   }
   function startOpRec(){
     if(opState.recording) return;
+    wakeWanted = true; wakeAcquire();
     opState.chunks = []; opState.finalText = ""; opState.text = ""; opState.audioUrl = ""; opState.audioBlob = null; opState._afterStop = null; opState.faultPick = "";
     var _td0 = $("opTranscript"); if(_td0){ _td0.textContent = "بيسمعك دلوقتي… اتكلم وقول العطل"; _td0.classList.add("empty"); }
     var _vc0 = $("opVoiceConfirm"); if(_vc0) _vc0.style.display = "";
@@ -5138,6 +5177,7 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
     opState.lastClosedId = f.id;
     syncFaultClose(f);
     clearOpVoice();
+    wakeReleaseAfterSave();
     renderBoard(); renderOpPage();
     enforceRoleLock();
   }
@@ -5258,6 +5298,7 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
       ? "اتسجل العطل بالصوت واتقفل بمدة " + fmtDur(manualMins*60000) + " — خط " + line + " · " + machineName + (planned ? " · مخطط (من السكيدول)" : "") + (nf.needs ? " · محتاج " + nf.needs : "")
       : "اتسجلت بداية العطل بالصوت — خط " + line + " · " + machineName + (nf.needs ? " · محتاج " + nf.needs + " واتعلّم للصيانة" : "") + " — لما يرجع قول «اشتغلنا» أو دوس زرارها");
     clearOpVoice();
+    wakeReleaseAfterSave();
     renderBoard(); renderOpPage();
     enforceRoleLock();
     var _oa2 = $("opOpenArea"); if(_oa2 && status !== "done"){ try{ _oa2.scrollIntoView({behavior:"auto", block:"start"}); }catch(e){} }
@@ -6488,23 +6529,8 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
     /* مفيش نافذة تثبيت جاهزة (آيفون دايمًا، أو أندرويد لسه ما عرضهاش) → خطوات يدوية حسب الجهاز */
     openInstallSheet();
   }
-  /* ============ الشاشة تفضل صاحية والتطبيق مفتوح (Wake Lock) ============
-     بيمنع قفل الشاشة التلقائي طول ما التطبيق ظاهر. لو المستخدم قفل
-     التطبيق بنفسه أو البطارية وفرت الطاقة، النظام يقدر يقفله — ده حد الويب. */
-  var wakeLockSentinel = null;
-  function requestWakeLock(){
-    try{
-      if(!("wakeLock" in navigator) || document.visibilityState !== "visible" || wakeLockSentinel) return;
-      navigator.wakeLock.request("screen").then(function(lock){
-        wakeLockSentinel = lock;
-        lock.addEventListener("release", function(){ wakeLockSentinel = null; });
-      }).catch(function(){});
-    }catch(e){}
-  }
-  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") requestWakeLock(); });
-  document.addEventListener("pointerdown", requestWakeLock);
-  document.addEventListener("keydown", requestWakeLock);
-  requestWakeLock();
+  /* الشاشة تفضل صاحية: القفل بقى محدود بصفحة المشغل وصفحة تسجيل العطل،
+     وبيتساب لما الصفحة تروح للخلفية أو بعد الحفظ — شوف wakeAcquire / wakeSetPage فوق. */
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
 
   (function initInstall(){
