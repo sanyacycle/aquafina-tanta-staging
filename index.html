@@ -525,6 +525,58 @@ window.addEventListener("appinstalled", function(){ window.__installPrompt = nul
   .op-mic.recording{background:linear-gradient(140deg,#dc2626,#b91c1c);animation:micPulse 1.2s ease-in-out infinite}
   @media (prefers-reduced-motion: reduce){ .op-mic.recording{animation:none} }
   .op-mic-hint{font-size:13.5px;color:var(--ink2);font-weight:700;line-height:1.8;max-width:520px}
+  /* ===== المشغل: إدخال العطل بالصوت ===== */
+  .ve-mic{width:100%;max-width:560px;min-height:92px;border-radius:22px;border:none;cursor:pointer;color:#fff;
+    background:linear-gradient(140deg,#0284c7,#0369a1);box-shadow:0 12px 30px rgba(2,132,199,.35);
+    display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 20px;font-family:inherit}
+  .ve-mic .ve-mic-txt{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:right}
+  .ve-mic .ve-mic-title{font-size:21px;font-weight:900;line-height:1.25}
+  .ve-mic .ve-mic-sub{font-size:13.5px;font-weight:800;opacity:.92;line-height:1.4}
+  .ve-mic.recording{background:linear-gradient(140deg,#dc2626,#b91c1c);animation:micPulse 1.2s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){ .ve-mic.recording{animation:none} }
+  .ve-card{margin-top:16px;border:2px solid var(--line);border-radius:18px;background:var(--surface);padding:14px;display:none}
+  .ve-card.show{display:block}
+  .ve-head{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:900;margin:8px 0 9px}
+  .ve-step{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:900;flex:none}
+  .ve-text{width:100%;border:2px solid var(--blue);border-radius:14px;padding:13px 14px;font:inherit;font-size:17px;font-weight:800;line-height:1.8;background:var(--surface2);color:inherit;resize:vertical;min-height:64px}
+  .ve-note{font-size:13px;font-weight:800;color:var(--ink2);margin-top:7px;line-height:1.7}
+  .ve-note.busy{color:var(--blue)}
+  .ve-note.ok{color:var(--ok)}
+  .ve-note.warn{color:var(--bad)}
+  .ve-fields{margin-top:6px;display:flex;flex-direction:column;gap:8px}
+  .ve-row{display:flex;align-items:center;gap:10px;width:100%;padding:12px 13px;border-radius:13px;border:2px solid var(--line);background:var(--surface2);font:inherit;cursor:pointer;text-align:right;color:inherit}
+  .ve-row .ve-row-label{font-size:13.5px;font-weight:900;color:var(--ink2);min-width:70px}
+  .ve-row .ve-row-val{font-size:17px;font-weight:900;flex:1;line-height:1.4}
+  .ve-row .ve-row-val.miss{color:var(--bad);font-weight:800;font-size:15px}
+  .ve-row .ve-row-src{font-size:11.5px;font-weight:900;padding:3px 8px;border-radius:999px;background:var(--ok-bg);color:var(--ok);flex:none}
+  .ve-row .ve-row-src.tap{background:#dff3fb;color:#075985}
+  .ve-row .ve-row-src.miss{background:var(--warn-bg);color:var(--ink)}
+  .ve-quick{margin-top:12px;padding-top:8px;border-top:1px dashed var(--line)}
+  .ve-quick-label{font-size:13.5px;font-weight:900;color:var(--ink2);margin:10px 0 7px}
+  .ve-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .ve-chip{padding:13px 18px;border-radius:13px;border:2px solid var(--blue);background:var(--surface);font:inherit;font-size:17px;font-weight:900;cursor:pointer;color:inherit;min-height:52px}
+  .ve-chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .ve-seg{display:flex;gap:8px;margin-top:8px}
+  .ve-seg button{flex:1;padding:13px 10px;border-radius:13px;border:2px solid var(--line);background:var(--surface);font:inherit;font-size:16px;font-weight:900;cursor:pointer;color:inherit;min-height:52px}
+  .ve-seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .ve-seg button.on.still{background:var(--bad);border-color:var(--bad);color:#fff}
+  .ve-seg button.on.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .ve-clock{display:flex;gap:10px;align-items:center;margin-top:8px}
+  .ve-clock input[type=time]{flex:1;padding:12px 14px;border-radius:13px;border:2px solid var(--blue);background:var(--surface2);font:inherit;font-size:18px;font-weight:900;color:inherit;min-height:52px}
+  .ve-actions{display:flex;gap:10px;margin-top:14px}
+  /* سجل الشغل على العطل المفتوح */
+  .nl{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
+  .nl-head{font-size:14px;font-weight:900;color:var(--ink2);margin-bottom:8px}
+  .nl-count{background:var(--blue);color:#fff;border-radius:999px;padding:1px 9px;font-size:12px}
+  .nl-empty{font-size:13px;font-weight:700;color:var(--ink3);margin-bottom:8px}
+  .nl-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;max-height:220px;overflow:auto}
+  .nl-row{display:flex;gap:9px;align-items:baseline;font-size:15px;font-weight:800;line-height:1.6;background:var(--surface2);border-radius:10px;padding:8px 10px}
+  .nl-time{font-size:12.5px;font-weight:900;color:var(--blue);flex:none;font-variant-numeric:tabular-nums}
+  .nl-text{flex:1;cursor:pointer}
+  .nl-dot{color:var(--warn);font-weight:900;flex:none}
+  .nl-add{display:flex;gap:8px}
+  .nl-in{flex:1;padding:13px 14px;border-radius:12px;border:2px solid var(--blue);background:var(--surface);font:inherit;font-size:16px;font-weight:800;color:inherit;min-height:52px}
+  .nl-btn{padding:13px 22px;border-radius:12px;border:none;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:900;cursor:pointer;min-height:52px}
   .op-transcript{
     margin-top:14px;border:2px dashed #7dd3fc;border-radius:14px;background:var(--surface2);
     padding:14px 16px;font-size:17px;font-weight:800;line-height:1.9;min-height:74px;color:var(--ink);
@@ -1040,23 +1092,51 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
       <div class="op-id-strip" id="opIdStrip"></div>
       <div id="opOpenArea"></div>
       <div class="op-mic-wrap" style="justify-content:center;text-align:center">
-        <button type="button" class="op-mic" id="opMicBtn" aria-label="اتكلم وسجل العطل بصوتك">
-          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
-          <span id="opMicLabel">اتكلم</span>
+        <button type="button" class="ve-mic" id="opMicBtn" aria-label="سجّل عطل بصوتك — دوس واتكلم">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+          <span class="ve-mic-txt">
+            <span class="ve-mic-title" id="opMicLabel">سجّل عطل بصوتك</span>
+            <span class="ve-mic-sub" id="opMicSub">دوس، اتكلم بالمصري، ودوس تاني لما تخلص</span>
+          </span>
         </button>
         <span class="voice-timer" id="opTimer" style="display:none">00:00</span>
       </div>
-      <div class="op-mic-hint" id="opStatus" style="text-align:center">دوس الميكروفون وقول العطل، زي: «وقفنا على الليبل» أو «الليبل وقف 35 دقيقة»</div>
+      <div class="op-mic-hint" id="opStatus" style="text-align:center">دوس الزرار اللي فوق واتكلم عادي: «وقفت ٥ دقايق على الليبل من الساعة ٣ للساعة ٣:٠٥» — أو اختار بالأزرار لو مش عايز تتكلم</div>
       <div id="opVoiceConfirm">
-        <div class="op-transcript empty" id="opTranscript">دوس «اتكلم» وقول العطل — اللي هتقوله هيظهر هنا وانت بتتكلم</div>
-        <div class="parsed-box" id="opParsedBox"><div class="parsed-chips" id="opChips"></div></div>
-        <div style="display:flex;gap:10px;margin-top:10px">
-          <button type="button" class="op-submit" id="opSubmitBtn" disabled style="flex:2">صح — سجّل</button>
-          <button type="button" id="opRetryBtn" style="flex:1;padding:12px;border-radius:12px;font:inherit;font-weight:900">قول تاني</button>
+        <div class="op-transcript empty" id="opTranscript">مفيش تسجيل لسه — دوس «سجّل عطل بصوتك» واتكلم</div>
+
+        <div class="ve-card" id="veCard">
+          <div class="ve-head"><span class="ve-step">١</span> اللي سمعناه — عدّله هنا لو غلط</div>
+          <textarea id="opTranscriptEdit" class="ve-text" rows="2" placeholder="مفيش كلام مسموع — مش مشكلة، سيبها فاضية واختار بالأزرار تحت"></textarea>
+          <div class="ve-note" id="veTranscribeNote"></div>
+
+          <div class="ve-head"><span class="ve-step">٢</span> اللي اتعبّى — دوس على أي خانة تصحّحها</div>
+          <div class="ve-fields" id="veFields"></div>
+
+          <div class="ve-quick">
+            <div class="ve-head"><span class="ve-step">٣</span> لو الكلام مش واضح، كمّل بالأزرار — من غير أي كتابة</div>
+            <div class="ve-quick-label">مدة التوقف</div>
+            <div class="ve-chips" id="veDurChips"></div>
+            <div class="ve-quick-label">الحالة</div>
+            <div class="ve-seg" id="veStillSeg">
+              <button type="button" data-ve-still="1">لسه واقفة</button>
+              <button type="button" data-ve-still="0">خلصت ورجعت</button>
+            </div>
+            <div class="ve-quick-label">بدأت الساعة</div>
+            <div class="ve-clock">
+              <input type="time" id="veStartClock" aria-label="ساعة بداية الوقفة">
+              <button type="button" class="ve-chip" id="veStartClear" style="font-size:15px;padding:12px 16px">مسح</button>
+            </div>
+          </div>
+
+          <div class="parsed-box" id="opParsedBox"><div class="parsed-chips" id="opChips"></div></div>
+
+          <div class="ve-actions">
+            <button type="button" class="op-submit" id="opSubmitBtn" disabled style="flex:2">صح — سجّل</button>
+            <button type="button" id="opRetryBtn" style="flex:1;padding:12px;border-radius:12px;font:inherit;font-weight:900">امسح وابدأ من جديد</button>
+          </div>
         </div>
       </div>
-      <label for="opTranscriptEdit" style="display:block;margin-top:12px;font-weight:900;font-size:16px">الكلام مكتوب هنا — عدّله أو اكتب بنفسك:</label>
-      <textarea id="opTranscriptEdit" rows="3" placeholder="اكتب العطل هنا لو مش هتتكلم… مثال: الليبل واقف على ضبط القطعية" style="width:100%;margin-top:8px;border:2px solid var(--blue);border-radius:14px;padding:14px;font:inherit;font-size:17px;font-weight:700;line-height:1.8;background:var(--surface);color:inherit"></textarea>
       <audio class="voice-audio" id="opAudio" style="display:none"></audio>
       <input type="file" id="opPhotoInput" accept="image/*" style="display:none" />
       <img id="opPhotoPreview" alt="" style="display:none" />
@@ -2145,6 +2225,7 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
       notes:(f.desc || "") + (f.plannedStop && !planned ? " [معلّمة مخطط محليًا — قرار التخطيط للإنتاج]" : "") });
     if(f.returnedAt && !f.manualMins) syncFaultClose(f);
   }
+  function flushFaultNotesSoon(f){ try{ setTimeout(function(){ flushFaultNotes(f); }, 1500); }catch(e){} }
   function syncFaultClose(f){
     if(!f || f.baselineSeed) return;
     if(!f.serverId){ syncFaultRegister(f); return; } /* التسجيل نفسه شايل وقت التشغيل */
@@ -4636,10 +4717,18 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
         /* البداية تتبع الكلام: «بقالنا ٣٥ دقيقة» والساعة ١٠:٢٠ → البداية ٩:٤٥.
            «بقالنا/واقف» = لسه واقف: يتسجل مفتوح من ٩:٤٥ ويتقفل بـ«اشتغلنا».
            «عطلت ٤٥ دقيقة» = خلصت: يتسجل مقفول بمدة ٤٥. */
-        startedAt = (p.startH !== null) ? clockToPast(p.startH, p.startM) : (now - manualMins * 60000);
-        if(p.stillDown === false){ returnedAt = now; status = "done"; }
-        else { returnedAt = null; manualMins = null; status = "new"; }
+        var _startMs = (p.startH !== null) ? clockToPast(p.startH, p.startM) : (now - manualMins * 60000);
+        startedAt = _startMs;
+        if(p.stillDown === false){
+          returnedAt = (p.startH !== null) ? (_startMs + manualMins * 60000) : now;
+          if(returnedAt > now) returnedAt = now;
+          status = "done";
+        } else { returnedAt = null; manualMins = null; status = "new"; }
       }
+    } else if(p.startH !== null && p.intent !== "close" && !p.makePlanned){
+      /* ساعة بداية لوحدها (من غير مدة) — من الأزرار أو من الكلام */
+      startedAt = clockToPast(p.startH, p.startM);
+      if(p.stillDown === false){ returnedAt = now; status = "done"; manualMins = Math.max(1, Math.round((now - startedAt) / 60000)); }
     }
     var machineName = p.utility && !planned ? p.utility : (planned ? p.utility : p.machineName);
     var dupQ = !p.durationMins ? faults.filter(function(x){ return x.line === p.line && x.machine === machineName && x.status !== "done"; })[0] : null;
@@ -4722,7 +4811,8 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
       });
   }
   var opState = { recording:false, rec:null, recog:null, chunks:[], stream:null, timerInt:null, startedAt:0,
-                  finalText:"", text:"", audioUrl:"", photoUrl:"", expectTech:false, lastClosedId:null, liveFaultId:null };
+                  finalText:"", text:"", audioUrl:"", photoUrl:"", expectTech:false, lastClosedId:null, liveFaultId:null,
+                  textTouched:false, transcribing:false, noteDraft:{} };
   /* العطل يتفتح من أول دوسة «اتكلم»: «اشتغلنا» ظاهرة من البداية والمدة بتعد
      وهو بيشرح براحته مرة واتنين، لحد ما يدوس «اشتغلنا» فتتقفل المدة. */
   function opLiveFault(){ return opState.liveFaultId ? findFaultById(opState.liveFaultId) : null; }
@@ -4803,13 +4893,254 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
     var s = $("opStatus"); if(s) s.textContent = msg;
     if(s) s.classList.toggle("live", !!live);
   }
+  /* ===== بطاقة إدخال العطل: الحقول اللي المشغل بيصحّحها بإيده =====
+     الفكرة: الصوت اقتراح، والأزرار هي الضمان. أي خانة اتعبّت من الكلام ممكن تتغيّر بدوسة،
+     وأي خانة ناقصة ممكن تتملي بدوسة. مفيش أي طريق بيخلّي المشغل يكتب جملة. */
+  var veState = { machine:"", fault:"", minutes:null, stillDown:null, startH:null, startM:0, editNoteId:null };
+  function veReset(){ veState = { machine:"", fault:"", minutes:null, stillDown:null, startH:null, startM:0, editNoteId:null }; }
+  function veHasManual(){ return !!(veState.machine || veState.fault || veState.minutes !== null || veState.startH !== null || veState.stillDown !== null); }
+  function veParse(){
+    var txt = (opState.text || "").trim();
+    var p = parseVoiceText(txt);
+    if(veState.machine){ p.machineName = veState.machine; p.machineGuessed = false; }
+    if(veState.fault){ p.fault = veState.fault; p.faultChoices = null; }
+    if(veState.minutes !== null) p.durationMins = veState.minutes;
+    if(veState.startH !== null){ p.startH = veState.startH; p.startM = veState.startM || 0; }
+    if(veState.stillDown !== null) p.stillDown = veState.stillDown;
+    return p;
+  }
+  var VE_DURS = [5, 10, 15, 30, 45];
+  function veDurText(m){ return m === 5 ? "٥ دقايق" : m === 10 ? "١٠ دقايق" : m === 15 ? "١٥ دقيقة" : m === 30 ? "٣٠ دقيقة" : "٤٥ دقيقة"; }
+  function veRender(){
+    var card = $("veCard"); if(!card) return;
+    var p = veParse();
+    var line = operatorLockedLine() || p.line;
+    /* البطاقة ظاهرة دايمًا: الأزرار هي الضمان، مش خطة ب — فلازم تبقى في وشه من الأول */
+    card.classList.add("show");
+    /* --- الحقول --- */
+    var fields = $("veFields");
+    if(fields){
+      var mVal = p.machineName || (p.utility || "");
+      var mTap = !!veState.machine;
+      var fVal = veState.fault || p.fault || ((p.faultChoices && p.faultChoices.length) ? "اختار من الاحتمالات" : "");
+      var fTap = !!veState.fault;
+      var dVal = p.durationMins ? fmtDur(p.durationMins * 60000) : (p.stillDown === false ? "خلصت" : "لسه واقفة — من غير مدة");
+      var dTap = veState.minutes !== null;
+      var sVal = (p.startH !== null) ? fmtClock(p.startH, p.startM)
+        : (p.durationMins ? fmtTime(Date.now() - p.durationMins * 60000) : "من دلوقتي");
+      var sTap = veState.startH !== null;
+      function row(key, label, val, miss, tap, canTap){
+        return '<button type="button" class="ve-row" data-ve-row="' + key + '"' + (canTap ? '' : ' disabled') + '>'
+          + '<span class="ve-row-label">' + label + '</span>'
+          + '<span class="ve-row-val' + (miss ? ' miss' : '') + '">' + esc(val || "اختار") + '</span>'
+          + '<span class="ve-row-src ' + (miss ? 'miss' : tap ? 'tap' : '') + '">' + (miss ? 'ناقص' : tap ? 'إنت اخترته' : 'من كلامك') + '</span>'
+          + '</button>';
+      }
+      fields.innerHTML =
+          row("machine", "الماكينة", mVal, !mVal, mTap, true)
+        + row("fault", "العطل", fVal, !fVal, fTap, !!mVal)
+        + row("duration", "المدة", dVal, false, dTap, true)
+        + row("start", "البداية", sVal, false, sTap, true);
+      fields.querySelectorAll("[data-ve-row]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var k = b.getAttribute("data-ve-row");
+          if(k === "machine"){ var g = $("opMachineGrid"); if(g){ try{ g.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} } opSetStatus("دوس على الماكينة اللي واقفة من القايمة اللي تحت", false); }
+          else if(k === "fault"){ if(line && (veState.machine || p.machineName)) opPickMachine(line, veState.machine || p.machineName, true); }
+          else if(k === "duration"){ var c = $("veDurChips"); if(c){ try{ c.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} } }
+          else if(k === "start"){ var s = $("veStartClock"); if(s){ try{ s.focus(); s.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} } }
+        });
+      });
+    }
+    /* --- أزرار المدة --- */
+    var chips = $("veDurChips");
+    if(chips){
+      chips.innerHTML = VE_DURS.map(function(m){
+        return '<button type="button" class="ve-chip' + (veState.minutes === m ? ' on' : '') + '" data-ve-dur="' + m + '">' + veDurText(m) + '</button>';
+      }).join("") + '<button type="button" class="ve-chip' + (veState.minutes === 0 ? ' on' : '') + '" data-ve-dur="0">وقفت دلوقتي</button>';
+      chips.querySelectorAll("[data-ve-dur]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var m = +b.getAttribute("data-ve-dur");
+          veState.minutes = (veState.minutes === m) ? null : m;
+          if(veState.minutes === 0) veState.minutes = null;
+          veRender(); renderOpChips();
+        });
+      });
+    }
+    /* --- الحالة: لسه واقفة / خلصت --- */
+    var seg = $("veStillSeg");
+    if(seg){
+      var still = (veState.stillDown !== null) ? veState.stillDown : (p.stillDown !== false);
+      seg.querySelectorAll("[data-ve-still]").forEach(function(b){
+        var on = String(b.getAttribute("data-ve-still")) === (still ? "1" : "0");
+        b.classList.toggle("on", on);
+        b.classList.toggle("still", on && still);
+        b.classList.toggle("ok", on && !still);
+      });
+    }
+    /* --- الساعة --- */
+    var clk = $("veStartClock");
+    if(clk && document.activeElement !== clk){
+      clk.value = (p.startH !== null) ? fmtClock(p.startH, p.startM) : "";
+    }
+  }
+
+  /* ===== تفريغ التسجيل على السيرفر =====
+     تطبيق تحويل مستقل (مشروع Apps Script لوحده). لو الرابط فاضي، كل حاجة بتشتغل
+     بالمتصفح بس زي الأول. أي فشل بيرجّع null والتطبيق بيكمّل بالأزرار — ما بيوقفش حاجة. */
+  var TRANSCRIBE_URL = "https://script.google.com/macros/s/AKfycbwoi7Jjc--E6PLwDIqke-HqheXlpJ5sUzioo5q1aoXYFocaDjQAzRDBmsS4To6YoxQ/exec";
+  function blobToBase64(blob){
+    return new Promise(function(res, rej){
+      try{
+        var fr = new FileReader();
+        fr.onload = function(){ res(String(fr.result || "").replace(/^data:[^,]*,/, "")); };
+        fr.onerror = function(){ rej(new Error("read failed")); };
+        fr.readAsDataURL(blob);
+      }catch(e){ rej(e); }
+    });
+  }
+  function voiceVocabularyList(){
+    var out = [], seen = {};
+    function add(x){ x = String(x || "").trim(); if(!x || seen[x]) return; seen[x] = 1; out.push(x); }
+    ["4","5","6","8"].forEach(function(k){ (MACHINES[k] || []).forEach(function(m){ add(m.name); }); });
+    ["4","5","6","8"].forEach(function(k){
+      Object.keys(FAULT_HISTORY[k] || {}).forEach(function(m){
+        ((FAULT_HISTORY[k] || {})[m] || []).forEach(function(x){ add(x[0]); });
+      });
+    });
+    ["الليبل", "الفلر", "النفخ", "الاوكمي", "الاستريتش", "الباليتيزر", "الشرنك", "الليزر",
+     "الكباسات", "المعالجة", "الأمطار", "انقطاع الكهرباء", "الشيلر", "التحميل", "توقف كامل"].forEach(add);
+    return out.slice(0, 800);
+  }
+  function transcribeBlob(blob){
+    if(!TRANSCRIBE_URL || !blob || !blob.size) return Promise.resolve(null);
+    if(blob.size > 4000000) return Promise.resolve(null);
+    return blobToBase64(blob).then(function(b64){
+      var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var to = ctl ? setTimeout(function(){ ctl.abort(); }, 25000) : null;
+      return fetch(TRANSCRIBE_URL, {
+        method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
+        body: JSON.stringify({ audioBase64:b64, mimeType: blob.type || "audio/webm",
+          vocabulary: voiceVocabularyList(), languageCodes:["ar-EG"] }),
+        signal: ctl ? ctl.signal : undefined
+      }).then(function(r){ if(to) clearTimeout(to); return r.text(); },
+              function(e){ if(to) clearTimeout(to); throw e; })
+        .then(function(t){ var d = null; try{ d = JSON.parse(t); }catch(e){ return null; }
+          if(!d || !d.ok) return null;
+          var tx = String(d.transcript || "").trim();
+          return { transcript: tx, noSpeech: (!!d.noSpeech || !tx) }; });
+    }).catch(function(){ return null; });
+  }
+  function veTranscribeIfNeeded(){
+    if(!TRANSCRIBE_URL) return;
+    var blob = opState.audioBlob;
+    if(!blob) return;
+    var el = $("veTranscribeNote");
+    if(el){ el.className = "ve-note busy"; el.textContent = "بيفرّغ التسجيل على السيرفر… (تعرف المصري أحسن من المتصفح)"; }
+    opState.transcribing = true;
+    transcribeBlob(blob).then(function(res){
+      opState.transcribing = false;
+      var n = $("veTranscribeNote"); if(!n) return;
+      if(!res){
+        n.className = "ve-note warn";
+        n.textContent = "مقدرتش أفرّغ التسجيل دلوقتي — التسجيل نفسه متسجل ومرفق بالعطل، وكمّل بالأزرار تحت من غير أي كتابة";
+        return;
+      }
+      if(res.noSpeech || !res.transcript){
+        /* جوجل ردّت تمام بس مفيش كلام مفهوم — ده مش خطأ، ده مسار «الصوت مش واضح» */
+        n.className = "ve-note";
+        n.textContent = "ما سمعناش كلام واضح في التسجيل — عادي، التسجيل متسجل ومرفق، وكمّل بالأزرار تحت في ثانيتين";
+        return;
+      }
+      var t = res.transcript;
+      if(!opState.textTouched){
+        opState.text = t; opState.finalText = t;
+        var ed = $("opTranscriptEdit"); if(ed) ed.value = t;
+        var td = $("opTranscript"); if(td){ td.textContent = t; td.classList.remove("empty"); }
+        n.className = "ve-note ok";
+        n.textContent = "التفريغ من السيرفر ✓ — عدّله لو محتاج، أو دوس على أي خانة تصحّحها";
+        veRender(); renderOpChips(); renderOpPage();
+      } else {
+        n.className = "ve-note";
+        n.innerHTML = "سمعت كذا: «" + esc(t) + "» <button type='button' id='veUseServer' class='ve-chip' style='padding:8px 14px;font-size:14px;margin-inline-start:8px'>استخدمه</button>";
+        var ub = $("veUseServer");
+        if(ub) ub.addEventListener("click", function(){
+          opState.text = t; opState.finalText = t; opState.textTouched = false;
+          var e2 = $("opTranscriptEdit"); if(e2) e2.value = t;
+          var td2 = $("opTranscript"); if(td2){ td2.textContent = t; td2.classList.remove("empty"); }
+          n.className = "ve-note ok"; n.textContent = "التفريغ من السيرفر ✓";
+          veRender(); renderOpChips(); renderOpPage();
+        });
+      }
+    });
+  }
+
+  /* ===== سجل الشغل على العطل المفتوح =====
+     كل ملاحظة بوقتها، بتتكتب في تبويب «سجل الملاحظات» في الشيت قبل ما حد يدوس «اشتغلنا».
+     بتتعدل وهي مفتوحة بس. ولو النت قطع بتفضل معلّقة (•) وتتبعت لوحدها بعدين. */
+  function veNotesHtml(f){
+    var notes = f.notes || [];
+    var rows = notes.map(function(n){
+      return '<div class="nl-row"><span class="nl-time">' + fmtTime(n.at) + '</span>'
+        + '<span class="nl-text" data-nl-edit="' + f.id + '|' + n.id + '">' + esc(n.text) + '</span>'
+        + (n.pending ? '<span class="nl-dot" title="لسه ما وصلتش للشيت">•</span>' : '')
+        + '</div>';
+    }).join("");
+    return '<div class="nl">'
+      + '<div class="nl-head">سجل الشغل' + (notes.length ? ' <span class="nl-count">' + notes.length + '</span>' : '') + '</div>'
+      + (notes.length ? '<div class="nl-list">' + rows + '</div>' : '<div class="nl-empty">لسه مفيش ملاحظات — أول ما تعمل حاجة اكتبها هنا</div>')
+      + '<div class="nl-add"><input class="nl-in" data-nl-in="' + f.id + '" value="' + esc((opState.noteDraft || {})[f.id] || "") + '" placeholder="اكتب اللي بتعمله… زي: بنجيب بلي" maxlength="200">'
+      + '<button type="button" class="nl-btn" data-nl-add="' + f.id + '">' + (veState.editNoteId ? 'حفظ' : 'أضف') + '</button></div>'
+      + '</div>';
+  }
+  function addFaultNote(f, text){
+    text = String(text || "").trim();
+    if(!f || !text) return false;
+    if(f.status === "done"){ toast("العطل اتقفل — الملاحظات بتتكتب وهو مفتوح بس"); return false; }
+    f.notes = f.notes || [];
+    if(veState.editNoteId){
+      var ex = f.notes.filter(function(x){ return x.id === veState.editNoteId; })[0];
+      veState.editNoteId = null;
+      if(ex){
+        ex.text = text; ex.editedAt = Date.now(); ex.pending = true;
+        syncFaultNote(f, ex); persistState(); renderOpPage();
+        toast("اتعدلت الملاحظة");
+        return true;
+      }
+    }
+    var note = { id: "n" + (nextId++), at: Date.now(), text: text, by: (identityReady() ? identityLabel() : "مشغل الخط"), pending: true };
+    f.notes.push(note);
+    persistState();
+    syncFaultNote(f, note);
+    renderOpPage();
+    toast("اتضافت الملاحظة — وصلت لسجل الشغل");
+    return true;
+  }
+  function syncFaultNote(f, note){
+    if(!f || !note) return Promise.resolve(false);
+    if(!f.serverId) return Promise.resolve(false); /* بيتبعت بعد ما العطل نفسه يتسجل */
+    return sheetPost({ action:"add_note", id: f.serverId, noteId: note.id,
+      noteAt: new Date(note.at).toISOString(), note: note.text,
+      line: f.line, machine: f.machine })
+      .then(function(){ note.pending = false; return true; })
+      .catch(function(){ note.pending = true; return false; });
+  }
+  function flushFaultNotes(f){
+    if(!f || !f.serverId || !f.notes) return;
+    f.notes.forEach(function(n){ if(n.pending) syncFaultNote(f, n); });
+  }
+
   function renderOpChips(){
     var box = $("opParsedBox"), chips = $("opChips"), btn = $("opSubmitBtn");
     if(!box) return;
-    var txt = opState.text.trim();
+    var txt = (opState.text || "").trim();
     var vc = $("opVoiceConfirm"); if(vc) vc.style.display = ""; /* خانة النص ظاهرة دايمًا عشان المشغل يشوف اللي اتسمع */
-    if(!txt){ box.classList.remove("show"); btn.disabled = true; return; }
-    var p = parseVoiceText(txt);
+    var p = veParse();
+    veRender();
+    if(!txt && !veHasManual()){
+      box.classList.remove("show");
+      btn.disabled = !(p.intent === "close" || p.makePlanned || p.machineName || p.utility);
+      return;
+    }
     var line = operatorLockedLine() || p.line;
     var html = "";
     html += line ? '<span class="p-chip ok">الخط: خط ' + line + (operatorLockedLine() ? ' — من دخولك، مش من كلامك' : '') + '</span>' : '<span class="p-chip miss">الخط: سجّل دخولك واختر خطك من صفحة «حسابي»</span>';
@@ -4886,6 +5217,7 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
   }
   function opPickMachine(line, machine, keep){
     opSelMachine = machine;
+    if(machine){ veState.machine = machine; }
     var panel = $("opFaultPanel"); if(!panel) return;
     var hist = ((FAULT_HISTORY[line]||{})[machine]||[]).slice(0,6).map(function(x){ return x[0]; });
     var choices = ["توقف كامل"].concat(hist.filter(function(c){return c!=="توقف كامل";})).concat(["مش عارف العطل لسه"]);
@@ -4937,6 +5269,7 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
   }
 
   function opConfirmTapFault(line, machine, title){
+    veState.machine = machine; veState.fault = title;
     var panel = $("opFaultPanel"); if(!panel) return;
     panel.innerHTML = '<div style="margin:16px 0;padding:16px;border:3px solid var(--blue);border-radius:16px;background:var(--surface,#fff)">'
       + '<div style="font-size:22px;font-weight:900;margin-bottom:12px">' + esc(machine) + ' — ' + esc(title) + '</div>'
@@ -4964,8 +5297,23 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
       plannedStop:false, unknown: title==="مش عارف العطل لسه", realFault:"", manualMins:null,
       needs:"", fixedBy:"", voiceTranscript: note || "", expectedRestart: "", actualStart: actualStart || "", desc:"اتسجل بدوسة على الماكينة من صفحة المشغل." + (note ? " اللي حصل: " + note : "") + (actualStart ? " بداية العطل الفعلية: الساعة " + actualStart : ""),
       startedBy: who, startedAt: startedAtMs || Date.now(), returnedBy:null, returnedAt:null,
-      stopped:true, status:"new", rootCause:"", rootCauseBy:"", parts:[] };
+      stopped:true, status:"new", rootCause:"", rootCauseBy:"", parts:[], notes:[] };
+    /* الأزرار بتغلب: لو المشغل حدّد مدة أو ساعة بداية في البطاقة، الدوسة على الماكينة بتحترمها */
+    if(veState.startH !== null && !startedAtMs) nf.startedAt = clockToPast(veState.startH, veState.startM);
+    if(veState.minutes !== null){
+      var _now2 = Date.now();
+      if(veState.startH === null) nf.startedAt = _now2 - veState.minutes * 60000;
+      if(veState.stillDown === false){
+        nf.manualMins = veState.minutes;
+        nf.returnedAt = Math.min(_now2, nf.startedAt + veState.minutes * 60000);
+        nf.returnedBy = who; nf.status = "done";
+      } else { nf.manualMins = null; }
+    } else if(veState.stillDown === false && veState.startH !== null){
+      nf.returnedAt = Date.now(); nf.returnedBy = who; nf.status = "done";
+    }
+    if(note) nf.notes = [{ id:"n" + (nextId++), at: Date.now(), text: String(note), by: who, pending: true }];
     faults.unshift(nf); syncFaultRegister(nf);
+    if(nf.notes && nf.notes.length) flushFaultNotesSoon(nf);
     triggerAlarm("new", nf);
     toast("اتسجل: " + machine + " — " + title + " على خط " + line);
     opSelMachine=""; $("opFaultPanel").innerHTML=""; var _g1=$("opMachineGrid"); if(_g1) _g1.style.display="grid";
@@ -4989,10 +5337,39 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
         return '<div class="op-open"><div class="oo-title">واقفين على: ' + esc(f.machine) + ' — ' + esc(f.title) + '</div>'
         + '<div class="oo-meta">واقف من <span data-live-elapsed="' + f.startedAt + '">' + fmtDur(Date.now() - f.startedAt) + '</span>' +(f.needs ? ' · محتاج ' + esc(f.needs) : '') + ' · بدأ الساعة ' + fmtTime(f.startedAt) + '</div>'
         + (f.comingTech ? '<div class="op-coming">' + RUN_SVG + '<span>' + esc(f.comingTech) + ' جاي لك دلوقتي</span></div>' : '')
-        + '<button type="button" class="op-run-btn" data-op-run="' + f.id + '">اشتغلنا</button></div>';
+        + '<button type="button" class="op-run-btn" data-op-run="' + f.id + '">اشتغلنا</button>'
+        + veNotesHtml(f) + '</div>';
       }).join("");
       area.querySelectorAll("[data-op-run]").forEach(function(b){
         b.addEventListener("click", function(){ closeOpOpenFault(null, +b.getAttribute("data-op-run")); });
+      });
+      area.querySelectorAll("[data-nl-add]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var fid = +b.getAttribute("data-nl-add");
+          var f = findFaultById(fid); if(!f) return;
+          var inp = area.querySelector('[data-nl-in="' + fid + '"]');
+          var txt = inp ? inp.value : "";
+          if(!String(txt).trim()){ toast("اكتب الملاحظة الأول — كلمة واحدة تكفي"); if(inp) inp.focus(); return; }
+          opState.noteDraft[fid] = "";
+          addFaultNote(f, txt);
+        });
+      });
+      area.querySelectorAll("[data-nl-in]").forEach(function(inp){
+        inp.addEventListener("input", function(){ opState.noteDraft[+inp.getAttribute("data-nl-in")] = inp.value; });
+        inp.addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); var b2 = area.querySelector('[data-nl-add="' + inp.getAttribute("data-nl-in") + '"]'); if(b2) b2.click(); } });
+      });
+      area.querySelectorAll("[data-nl-edit]").forEach(function(sp){
+        sp.addEventListener("click", function(){
+          var parts = String(sp.getAttribute("data-nl-edit")).split("|");
+          var f = findFaultById(+parts[0]); if(!f) return;
+          if(f.status === "done"){ toast("العطل اتقفل — الملاحظات بتتعدل وهو مفتوح بس"); return; }
+          var n = (f.notes || []).filter(function(x){ return x.id === parts[1]; })[0];
+          if(!n) return;
+          veState.editNoteId = n.id;
+          opState.noteDraft[f.id] = n.text;
+          renderOpPage();
+          toast("عدّل الملاحظة وبعدين دوس «حفظ»");
+        });
       });
     } else {
       area.innerHTML = "";
@@ -5049,7 +5426,8 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
     function beginUi(){
       opState.recording = true; opState.startedAt = Date.now();
       $("opMicBtn").classList.add("recording");
-      $("opMicLabel").textContent = "خلاص";
+      $("opMicLabel").textContent = "خلص الكلام — دوس هنا";
+      var _ms = $("opMicSub"); if(_ms) _ms.textContent = "بنسجل… اتكلم عادي بالمصري";
       $("opTimer").style.display = "";
       opState.timerInt = setInterval(opTimerTick, 500); opTimerTick();
       var _recOn = !!opState.rec;
@@ -5088,11 +5466,13 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
     opState.recording = false;
     clearInterval(opState.timerInt);
     $("opMicBtn").classList.remove("recording");
-    $("opMicLabel").textContent = "اتكلم";
+    $("opMicLabel").textContent = "سجّل عطل بصوتك";
+    var _ms2 = $("opMicSub"); if(_ms2) _ms2.textContent = "دوس، اتكلم بالمصري، ودوس تاني لما تخلص";
     $("opTimer").style.display = "none";
     if(opState.recog){ try{ opState.recog.onend = null; opState.recog.stop(); }catch(e){} opState.recog = null; }
     function finishStop(){
       if(opState.stream){ opState.stream.getTracks().forEach(function(tr){ tr.stop(); }); opState.stream = null; }
+      veTranscribeIfNeeded();
       renderOpChips();
       if(autoSubmit !== false){
         /* مفيش تسجيل تلقائي: الصوت بيعبّي الكلام والاختيارات، والإنسان بيراجع ويصحّح
@@ -5135,6 +5515,10 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
   function clearOpVoice(){
     if(opState.recording) stopOpRec(false);
     opState.text = ""; opState.finalText = ""; opState.chunks = []; opState.audioUrl = ""; opState.photoUrl = ""; opState.faultPick = "";
+    opState.textTouched = false; opState.transcribing = false; veReset();
+    var _clk = $("veStartClock"); if(_clk) _clk.value = "";
+    var _tn = $("veTranscribeNote"); if(_tn){ _tn.textContent = ""; _tn.className = "ve-note"; }
+    var _card = $("veCard"); if(_card) _card.classList.remove("show");
     var td = $("opTranscript");
     var ed2=$("opTranscriptEdit"); if(ed2) ed2.value="";
     td.textContent = "اللي هتقوله هيظهر هنا وانت بتتكلم…";
@@ -5181,9 +5565,33 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
     renderBoard(); renderOpPage();
     enforceRoleLock();
   }
+  function veBindStatic(){
+    var seg = $("veStillSeg");
+    if(seg) seg.querySelectorAll("[data-ve-still]").forEach(function(b){
+      b.addEventListener("click", function(){
+        veState.stillDown = (b.getAttribute("data-ve-still") === "1");
+        veRender(); renderOpChips();
+      });
+    });
+    var clk = $("veStartClock");
+    if(clk) clk.addEventListener("change", function(){
+      var v = String(clk.value || "");
+      var m = v.match(/^(\d{1,2}):(\d{2})/);
+      if(m){ veState.startH = +m[1]; veState.startM = +m[2]; }
+      else { veState.startH = null; veState.startM = 0; }
+      veRender(); renderOpChips();
+    });
+    var clr = $("veStartClear");
+    if(clr) clr.addEventListener("click", function(){
+      veState.startH = null; veState.startM = 0;
+      var c = $("veStartClock"); if(c) c.value = "";
+      veRender(); renderOpChips();
+    });
+  }
+  veBindStatic();
   $("opMicBtn").addEventListener("click", function(){ opState.recording ? stopOpRec() : startOpRec(); });
   $("opTranscriptEdit").addEventListener("input", function(){
-    opState.text = this.value.trim(); opState.finalText = opState.text;
+    opState.text = this.value.trim(); opState.finalText = opState.text; opState.textTouched = true;
     var td = $("opTranscript"); td.textContent = opState.text || "اللي هتقوله هيظهر هنا وانت بتتكلم…";
     td.classList.toggle("empty", !opState.text); renderOpChips();
   });
@@ -5205,9 +5613,9 @@ try{ var _id=JSON.parse(localStorage.getItem("aquafinaIdentity")||"null"); if(_i
     $("opPhotoStatus").textContent = "الصورة جاهزة — هتتسجل مع العطل وتظهر على لوحة الصيانة";
   });
   $("opSubmitBtn").addEventListener("click", function(){
-    var txt = opState.text.trim();
-    if(!txt) return;
-    var p = parseVoiceText(txt);
+    var txt = (opState.text || "").trim();
+    var p = veParse();
+    if(!txt && !veHasManual() && !(p.machineName || p.utility)){ toast("اختار الماكينة الأول — من القايمة تحت أو من الكلام"); return; }
     /* أمر تخطيط بالصوت: «خلي … مخطط» — بيتنفذ لمهندس/مدير إنتاج بس، وأي دور تاني بيترفض جوه applyMakePlanned */
     if(p.makePlanned){
       var okOp = applyMakePlanned(p.makePlannedUtility, "بالصوت من صفحة المشغل");
